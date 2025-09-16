@@ -210,14 +210,27 @@ def process_bhavcopy_files(config, downloaded_files):
 
         logging.info(f"Processing new file: {f_path}")
         try:
-            daily_df = pd.read_csv(f_path, usecols=keep_cols.keys())
+            # Read the full CSV first to inspect and clean headers
+            daily_df = pd.read_csv(f_path)
+
+            # Clean column names by stripping whitespace
+            daily_df.columns = daily_df.columns.str.strip()
+
+            # Now, check if all required columns exist after cleaning
+            required_cols = list(keep_cols.keys())
+            if not all(col in daily_df.columns for col in required_cols):
+                missing = [col for col in required_cols if col not in daily_df.columns]
+                logging.error(f"File {f_path} is missing required columns: {missing}. Skipping.")
+                continue
+
             daily_df = daily_df[daily_df['SERIES'] == 'EQ'].copy()
 
             if daily_df.empty:
                 logging.info(f"No 'EQ' series data in {f_path}.")
                 continue
 
-            daily_df = daily_df.rename(columns={'DATE1': 'DATE'})
+            # Select only the columns we need to work with
+            daily_df = daily_df[required_cols].rename(columns={'DATE1': 'DATE'})
             daily_df['DATE'] = pd.to_datetime(daily_df['DATE'], format=DATE_FORMAT_PANDAS)
 
             # Coerce delivery columns to numeric, setting non-numeric (like '-') to NaN
