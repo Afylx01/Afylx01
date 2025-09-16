@@ -1,0 +1,39 @@
+# -----------------------------------------------------------------------------
+# Configuration for the High-Delivery Stock Scanner
+# -----------------------------------------------------------------------------
+
+# 1. Download Settings
+download:
+  # How many past trading days of data to fetch for analysis.
+  # The script needs at least 6 days of data available (5 for avg + 1 for scan).
+  days_back: 10
+  # When today's report isn't available, how many previous calendar days to check.
+  # The script will stop at the first successful download within this range.
+  max_retries_today: 5
+  # Local directory to store raw downloaded Bhavcopy CSV files.
+  download_dir: "bhavcopy_data"
+  # User-Agent to mimic a browser and avoid getting blocked by NSE servers.
+  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+
+# 2. Storage Settings
+storage:
+  # File to store historical data. Using Parquet for efficiency.
+  db_file: "nse_data.parquet"
+
+# 3. Output Settings
+output:
+  # Directory to save the final filtered stock lists.
+  output_dir: "output"
+  # Directory for log files.
+  log_dir: "logs"
+
+# 4. Filter Criteria
+# These filters are applied to the most recent day's data to find outliers.
+filters:
+  # Minimum delivery quantity for a stock to be considered.
+  min_delivery_qty: 10000
+  # The ratio of the day's delivery quantity to the 5-day average.
+  # A value of 3.0 means the delivery was 3x the recent average.
+  min_delivery_times: 3.0
+  # Minimum positive price change percentage. Set to 0.0 to include any stock that hasn't dropped.
+  min_price_change_pct: 0.0
